@@ -1,285 +1,267 @@
 
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>摄像头实时预览</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>카메라 테스트</title>
 
-<style>
-* {
-    box-sizing: border-box;
-}
+  <style>
+    * {
+      box-sizing: border-box;
+    }
 
-body {
-    margin: 0;
-    min-height: 100vh;
-    background: #101522;
-    color: white;
-    font-family: Arial, sans-serif;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 20px;
-}
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background: #f3f4f6;
+      color: #222;
+      text-align: center;
+    }
 
-.container {
-    width: 100%;
-    max-width: 750px;
-    background: #1b2435;
-    padding: 25px;
-    border-radius: 18px;
-    text-align: center;
-    box-shadow: 0 10px 35px #0006;
-}
+    .container {
+      max-width: 650px;
+      margin: 40px auto;
+      padding: 25px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
 
-h1 {
-    margin-top: 0;
-}
+    h1 {
+      margin-bottom: 10px;
+    }
 
-.video-box {
-    width: 100%;
-    aspect-ratio: 16 / 9;
-    background: #05080e;
-    border-radius: 12px;
-    overflow: hidden;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    border: 2px solid #35425a;
-}
+    .description {
+      color: #666;
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
 
-video {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-}
+    video {
+      width: 100%;
+      max-height: 450px;
+      background: #111;
+      border-radius: 12px;
+      object-fit: contain;
+    }
 
-#placeholder {
-    color: #9ba8bd;
-}
+    .buttons {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 20px;
+    }
 
-.buttons {
-    display: flex;
-    justify-content: center;
-    gap: 15px;
-    margin-top: 22px;
-    flex-wrap: wrap;
-}
+    button {
+      padding: 13px 25px;
+      border: none;
+      border-radius: 8px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      color: white;
+    }
 
-button {
-    border: none;
-    padding: 13px 28px;
-    border-radius: 9px;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-}
+    #startBtn {
+      background: #16a34a;
+    }
 
-#startBtn {
-    background: #20c879;
-    color: white;
-}
+    #stopBtn {
+      background: #dc2626;
+    }
 
-#stopBtn {
-    background: #e34b58;
-    color: white;
-}
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
 
-button:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-}
+    #status {
+      margin-top: 20px;
+      padding: 13px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      color: #334155;
+      font-size: 14px;
+      line-height: 1.6;
+      word-break: keep-all;
+    }
 
-#status {
-    margin-top: 20px;
-    color: #aab8cc;
-    font-size: 14px;
-    line-height: 1.6;
-}
-
-#error {
-    margin-top: 12px;
-    color: #ff7777;
-    font-size: 14px;
-    line-height: 1.6;
-    overflow-wrap: anywhere;
-}
-
-.notice {
-    margin-top: 20px;
-    padding: 12px;
-    background: #26344a;
-    border-radius: 8px;
-    color: #c6d3e8;
-    font-size: 13px;
-    line-height: 1.6;
-}
-</style>
+    .privacy {
+      margin-top: 20px;
+      padding: 12px;
+      background: #ecfdf5;
+      color: #166534;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+  </style>
 </head>
 
 <body>
 
-<div class="container">
+  <div class="container">
 
-    <h1>摄像头实时预览</h1>
+    <h1>📷 카메라 테스트</h1>
 
-    <div class="video-box">
+    <p class="description">
+      버튼을 눌러 카메라를 켜거나 끌 수 있습니다.
+    </p>
 
-        <video id="video" autoplay playsinline muted
-            style="display:none;">
-        </video>
-
-        <div id="placeholder">
-            摄像头尚未开启
-        </div>
-
-    </div>
+    <video
+      id="camera"
+      autoplay
+      playsinline
+      muted>
+    </video>
 
     <div class="buttons">
+      <button id="startBtn">
+        카메라 켜기
+      </button>
 
-        <button id="startBtn">
-            开启摄像头
-        </button>
-
-        <button id="stopBtn" disabled>
-            关闭摄像头
-        </button>
-
+      <button id="stopBtn" disabled>
+        카메라 끄기
+      </button>
     </div>
 
-    <div id="status">
-        状态：等待开启摄像头
+    <div id="status" role="status" aria-live="polite">
+      카메라가 꺼져 있습니다.
     </div>
 
-    <div id="error"></div>
-
-    <div class="notice">
-        隐私保护说明：本网页只在当前浏览器中显示实时摄像头画面。
-        不录音、不录像、不保存音视频，也不向外部服务器传输音视频。
+    <div class="privacy">
+      🔒 개인정보 보호 안내<br>
+      영상과 오디오를 저장하지 않습니다.<br>
+      외부 서버로 영상이나 음성을 전송하지 않습니다.<br>
+      오디오 입력은 사용하지 않습니다.
     </div>
 
-</div>
+  </div>
 
-<script>
+  <script>
+    const video = document.getElementById("camera");
+    const startBtn = document.getElementById("startBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const status = document.getElementById("status");
 
-const video = document.getElementById("video");
-const startBtn = document.getElementById("startBtn");
-const stopBtn = document.getElementById("stopBtn");
-const statusText = document.getElementById("status");
-const errorText = document.getElementById("error");
-const placeholder = document.getElementById("placeholder");
+    let stream = null;
 
-let cameraStream = null;
+    // 카메라 켜기
+    async function startCamera() {
 
-async function startCamera() {
+      if (!navigator.mediaDevices ||
+          !navigator.mediaDevices.getUserMedia) {
 
-    errorText.textContent = "";
-
-    if (!navigator.mediaDevices ||
-        !navigator.mediaDevices.getUserMedia) {
-
-        errorText.textContent =
-            "错误：当前浏览器不支持摄像头功能。请使用新版浏览器，并通过 HTTPS 访问。";
+        status.textContent =
+          "오류: 이 브라우저에서는 카메라 기능을 사용할 수 없습니다. HTTPS 연결 또는 지원되는 브라우저인지 확인하세요.";
 
         return;
-    }
+      }
 
-    startBtn.disabled = true;
+      startBtn.disabled = true;
 
-    statusText.textContent = "正在请求摄像头权限...";
+      status.textContent =
+        "카메라 접근 권한을 요청하고 있습니다.";
 
-    try {
+      try {
 
-        cameraStream =
-            await navigator.mediaDevices.getUserMedia({
-                video: true,
-                audio: false
-            });
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: {
+            facingMode: "user"
+          },
+          audio: false
+        });
 
-        video.srcObject = cameraStream;
+        video.srcObject = stream;
 
         await video.play();
-
-        video.style.display = "block";
-        placeholder.style.display = "none";
-
-        statusText.textContent = "状态：摄像头运行中";
 
         startBtn.disabled = true;
         stopBtn.disabled = false;
 
-    } catch (error) {
+        status.textContent =
+          "카메라가 정상적으로 실행되었습니다.";
+
+      } catch (error) {
 
         startBtn.disabled = false;
 
-        statusText.textContent = "状态：摄像头未开启";
+        let message = "카메라 실행 중 오류가 발생했습니다.";
 
-        if (error.name === "NotAllowedError") {
+        switch (error.name) {
 
-            errorText.textContent =
-                "权限错误：你拒绝了摄像头权限，请在浏览器设置中允许访问。";
+          case "NotAllowedError":
+            message =
+              "카메라 접근이 거부되었습니다. 브라우저 사이트 설정에서 카메라 권한을 허용해주세요.";
+            break;
 
-        } else if (error.name === "NotFoundError") {
+          case "NotFoundError":
+            message =
+              "사용 가능한 카메라를 찾을 수 없습니다.";
+            break;
 
-            errorText.textContent =
-                "设备错误：没有找到可用的摄像头。";
+          case "NotReadableError":
+            message =
+              "카메라를 사용할 수 없습니다. 다른 앱에서 카메라를 사용 중인지 확인해주세요.";
+            break;
 
-        } else if (error.name === "NotReadableError") {
+          case "OverconstrainedError":
+            message =
+              "요청한 카메라 설정을 지원하지 않습니다.";
+            break;
 
-            errorText.textContent =
-                "设备错误：摄像头可能正在被其他程序使用。";
+          case "SecurityError":
+            message =
+              "보안 정책으로 카메라 접근이 차단되었습니다. HTTPS 환경에서 접속해주세요.";
+            break;
 
-        } else if (error.name === "OverconstrainedError") {
+          case "AbortError":
+            message =
+              "카메라 실행이 중단되었습니다. 다시 시도해주세요.";
+            break;
 
-            errorText.textContent =
-                "设备错误：摄像头无法满足当前设置。";
-
-        } else {
-
-            errorText.textContent =
-                "摄像头启动失败：" + error.message;
-
+          default:
+            message += " (" + error.name + ")";
         }
 
-        if (cameraStream) {
-            cameraStream.getTracks().forEach(track => track.stop());
-            cameraStream = null;
-        }
+        status.textContent = "오류: " + message;
 
+        stopCamera();
+      }
     }
-}
 
-function stopCamera() {
+    // 카메라 끄기
+    function stopCamera() {
 
-    if (cameraStream) {
+      if (stream) {
 
-        cameraStream.getTracks().forEach(track => {
-            track.stop();
+        stream.getTracks().forEach(track => {
+          track.stop();
         });
 
-        cameraStream = null;
+        stream = null;
+      }
+
+      video.srcObject = null;
+
+      startBtn.disabled = false;
+      stopBtn.disabled = true;
+
+      status.textContent =
+        "카메라가 꺼졌습니다. 카메라 사용이 중지되었습니다.";
     }
 
-    video.srcObject = null;
-    video.style.display = "none";
-    placeholder.style.display = "block";
+    // 버튼 이벤트
+    startBtn.addEventListener("click", startCamera);
 
-    statusText.textContent = "状态：摄像头已关闭";
+    stopBtn.addEventListener("click", stopCamera);
 
-    errorText.textContent = "";
+    // 페이지를 벗어날 때 카메라 종료
+    window.addEventListener("pagehide", stopCamera);
 
-    startBtn.disabled = false;
-    stopBtn.disabled = true;
-}
-
-startBtn.addEventListener("click", startCamera);
-stopBtn.addEventListener("click", stopCamera);
-
-// 离开网页时关闭摄像头
-window.addEventListener("pagehide", stopCamera);
-
-</script>
+  </script>
 
 </body>
 </html>
