@@ -1,0 +1,285 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>摄像头实时预览</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: #101522;
+    color: white;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 750px;
+    background: #1b2435;
+    padding: 25px;
+    border-radius: 18px;
+    text-align: center;
+    box-shadow: 0 10px 35px #0006;
+}
+
+h1 {
+    margin-top: 0;
+}
+
+.video-box {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #05080e;
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 2px solid #35425a;
+}
+
+video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+#placeholder {
+    color: #9ba8bd;
+}
+
+.buttons {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 22px;
+    flex-wrap: wrap;
+}
+
+button {
+    border: none;
+    padding: 13px 28px;
+    border-radius: 9px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#startBtn {
+    background: #20c879;
+    color: white;
+}
+
+#stopBtn {
+    background: #e34b58;
+    color: white;
+}
+
+button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+#status {
+    margin-top: 20px;
+    color: #aab8cc;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+#error {
+    margin-top: 12px;
+    color: #ff7777;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.notice {
+    margin-top: 20px;
+    padding: 12px;
+    background: #26344a;
+    border-radius: 8px;
+    color: #c6d3e8;
+    font-size: 13px;
+    line-height: 1.6;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>摄像头实时预览</h1>
+
+    <div class="video-box">
+
+        <video id="video" autoplay playsinline muted
+            style="display:none;">
+        </video>
+
+        <div id="placeholder">
+            摄像头尚未开启
+        </div>
+
+    </div>
+
+    <div class="buttons">
+
+        <button id="startBtn">
+            开启摄像头
+        </button>
+
+        <button id="stopBtn" disabled>
+            关闭摄像头
+        </button>
+
+    </div>
+
+    <div id="status">
+        状态：等待开启摄像头
+    </div>
+
+    <div id="error"></div>
+
+    <div class="notice">
+        隐私保护说明：本网页只在当前浏览器中显示实时摄像头画面。
+        不录音、不录像、不保存音视频，也不向外部服务器传输音视频。
+    </div>
+
+</div>
+
+<script>
+
+const video = document.getElementById("video");
+const startBtn = document.getElementById("startBtn");
+const stopBtn = document.getElementById("stopBtn");
+const statusText = document.getElementById("status");
+const errorText = document.getElementById("error");
+const placeholder = document.getElementById("placeholder");
+
+let cameraStream = null;
+
+async function startCamera() {
+
+    errorText.textContent = "";
+
+    if (!navigator.mediaDevices ||
+        !navigator.mediaDevices.getUserMedia) {
+
+        errorText.textContent =
+            "错误：当前浏览器不支持摄像头功能。请使用新版浏览器，并通过 HTTPS 访问。";
+
+        return;
+    }
+
+    startBtn.disabled = true;
+
+    statusText.textContent = "正在请求摄像头权限...";
+
+    try {
+
+        cameraStream =
+            await navigator.mediaDevices.getUserMedia({
+                video: true,
+                audio: false
+            });
+
+        video.srcObject = cameraStream;
+
+        await video.play();
+
+        video.style.display = "block";
+        placeholder.style.display = "none";
+
+        statusText.textContent = "状态：摄像头运行中";
+
+        startBtn.disabled = true;
+        stopBtn.disabled = false;
+
+    } catch (error) {
+
+        startBtn.disabled = false;
+
+        statusText.textContent = "状态：摄像头未开启";
+
+        if (error.name === "NotAllowedError") {
+
+            errorText.textContent =
+                "权限错误：你拒绝了摄像头权限，请在浏览器设置中允许访问。";
+
+        } else if (error.name === "NotFoundError") {
+
+            errorText.textContent =
+                "设备错误：没有找到可用的摄像头。";
+
+        } else if (error.name === "NotReadableError") {
+
+            errorText.textContent =
+                "设备错误：摄像头可能正在被其他程序使用。";
+
+        } else if (error.name === "OverconstrainedError") {
+
+            errorText.textContent =
+                "设备错误：摄像头无法满足当前设置。";
+
+        } else {
+
+            errorText.textContent =
+                "摄像头启动失败：" + error.message;
+
+        }
+
+        if (cameraStream) {
+            cameraStream.getTracks().forEach(track => track.stop());
+            cameraStream = null;
+        }
+
+    }
+}
+
+function stopCamera() {
+
+    if (cameraStream) {
+
+        cameraStream.getTracks().forEach(track => {
+            track.stop();
+        });
+
+        cameraStream = null;
+    }
+
+    video.srcObject = null;
+    video.style.display = "none";
+    placeholder.style.display = "block";
+
+    statusText.textContent = "状态：摄像头已关闭";
+
+    errorText.textContent = "";
+
+    startBtn.disabled = false;
+    stopBtn.disabled = true;
+}
+
+startBtn.addEventListener("click", startCamera);
+stopBtn.addEventListener("click", stopCamera);
+
+// 离开网页时关闭摄像头
+window.addEventListener("pagehide", stopCamera);
+
+</script>
+
+</body>
+</html>
